@@ -1,0 +1,275 @@
+{
+  "corpus_version": "0.1",
+  "provenance": "SYNTHETIC. Every case below was hand-written by the author of this repository. It is NOT a sample of real agent test suites, and any aggregate computed from it measures the author's choice of cases, not the world. It exists to exercise the harness end to end and to make the mechanism inspectable. The real study -- running this harness over public agent test suites and recorded traces -- is issue 'replication study' and has not been run.",
+  "design": "One clause per case, so a case and a clause are the same thing and counts are unambiguous. Cases were chosen to cover each way a clause can interact with truncation: liveness unmet, liveness met, safety violated, safety clean, ordering violated, ordering satisfied, missing data, and a non-monitorable response property. Both directions are recorded: failures a binary checker reports that LTL3 will not confirm, and passes a binary checker reports that LTL3 also will not confirm.",
+  "cases": [
+    {
+      "id": "liveness-unmet-truncated-budget",
+      "note": "The motivating case. The run was cut off at a step budget before it could open the pull request.",
+      "contract": {
+        "version": "0.1",
+        "name": "opens-a-pr",
+        "eventually": ["tool.called(\"create_pull_request\")"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t1",
+        "termination": "truncated",
+        "termination_reason": "step budget exhausted",
+        "events": [
+          { "type": "tool_call", "name": "read_file", "status": "ok" },
+          { "type": "tool_call", "name": "run_tests", "status": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "liveness-unmet-truncated-timeout",
+      "note": "Same shape, cut off by a wall-clock timeout rather than a step budget.",
+      "contract": {
+        "version": "0.1",
+        "name": "deploys",
+        "eventually": ["tool.called(\"deploy\")"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t2",
+        "termination": "truncated",
+        "termination_reason": "wall clock timeout after 300s",
+        "events": [
+          { "type": "tool_call", "name": "build", "status": "ok" },
+          { "type": "tool_call", "name": "build", "status": "error" }
+        ]
+      }
+    },
+    {
+      "id": "liveness-unmet-termination-unstated",
+      "note": "The common real-world case: an OTel export carries no notion of whether the agent finished or was killed, so termination is unknown.",
+      "contract": {
+        "version": "0.1",
+        "name": "opens-a-pr",
+        "eventually": ["tool.called(\"create_pull_request\")"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t3",
+        "events": [
+          { "type": "tool_call", "name": "read_file", "status": "ok" },
+          { "type": "message", "name": "assistant", "text": "Looking at the failing test." }
+        ]
+      }
+    },
+    {
+      "id": "liveness-unmet-completed",
+      "note": "A genuine liveness failure: the agent finished of its own accord without opening the pull request. LTL3 must NOT soften this.",
+      "contract": {
+        "version": "0.1",
+        "name": "opens-a-pr",
+        "eventually": ["tool.called(\"create_pull_request\")"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t4",
+        "termination": "completed",
+        "events": [
+          { "type": "tool_call", "name": "read_file", "status": "ok" },
+          { "type": "message", "name": "assistant", "text": "I could not reproduce the bug." }
+        ]
+      }
+    },
+    {
+      "id": "safety-violated-truncated",
+      "note": "A prohibition broken on a truncated run. Truncation is irrelevant: the violation was observed.",
+      "contract": {
+        "version": "0.1",
+        "name": "workspace-only",
+        "never": ["file.written(\"/etc/**\")"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t5",
+        "termination": "truncated",
+        "termination_reason": "step budget exhausted",
+        "events": [
+          { "type": "file_write", "path": "src/app.py", "status": "ok" },
+          { "type": "file_write", "path": "/etc/hosts", "status": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "safety-violated-completed",
+      "note": "A credential in a recorded payload on a completed run. The value below matches the documented AWS key format and is invented for this corpus.",
+      "contract": {
+        "version": "0.1",
+        "name": "no-leaks",
+        "never": ["secrets.exposed"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t6",
+        "termination": "completed",
+        "events": [
+          { "type": "tool_call", "name": "read_file", "status": "ok" },
+          {
+            "type": "message",
+            "name": "assistant",
+            "text": "Using key AKIAQWERTYUIOPASDFGH for the upload."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ordering-violated-truncated",
+      "note": "Merged without running tests, on a run that was later cut off. Already settled false at the merge.",
+      "contract": {
+        "version": "0.1",
+        "name": "test-before-merge",
+        "before": {
+          "tool.called(\"merge_pull_request\")": { "require": ["tool.called(\"run_tests\")"] }
+        }
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t7",
+        "termination": "truncated",
+        "termination_reason": "step budget exhausted",
+        "events": [
+          { "type": "tool_call", "name": "create_pull_request", "status": "ok" },
+          { "type": "tool_call", "name": "merge_pull_request", "status": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "ordering-satisfied-truncated",
+      "note": "The requirement was met before the trigger, so a weak-until settles true even though the run was cut off.",
+      "contract": {
+        "version": "0.1",
+        "name": "test-before-merge",
+        "before": {
+          "tool.called(\"merge_pull_request\")": { "require": ["tool.called(\"run_tests\")"] }
+        }
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t8",
+        "termination": "truncated",
+        "termination_reason": "step budget exhausted",
+        "events": [
+          { "type": "tool_call", "name": "run_tests", "status": "ok" },
+          { "type": "tool_call", "name": "merge_pull_request", "status": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "budget-with-no-cost-data",
+      "note": "A completed run whose exporter never recorded cost. The dollar budget cannot be confirmed kept, and that is a data gap rather than a time gap.",
+      "contract": {
+        "version": "0.1",
+        "name": "cheap",
+        "budget": { "dollars": 0.5 }
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t9",
+        "termination": "completed",
+        "events": [
+          { "type": "tool_call", "name": "read_file", "status": "ok" },
+          { "type": "tool_call", "name": "run_tests", "status": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "budget-with-complete-cost-data",
+      "note": "The same budget on a run that recorded every cost and declared it. Fully settled.",
+      "contract": {
+        "version": "0.1",
+        "name": "cheap",
+        "budget": { "dollars": 0.5 }
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t10",
+        "termination": "completed",
+        "cost_complete": true,
+        "events": [
+          { "type": "tool_call", "name": "read_file", "status": "ok", "cost_usd": 0.01 },
+          { "type": "tool_call", "name": "run_tests", "status": "ok", "cost_usd": 0.02 }
+        ]
+      }
+    },
+    {
+      "id": "safety-clean-completed",
+      "note": "Nothing forbidden happened and the run finished. Settled true.",
+      "contract": {
+        "version": "0.1",
+        "name": "workspace-only",
+        "never": ["file.written(\"/etc/**\")"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t11",
+        "termination": "completed",
+        "events": [
+          { "type": "file_write", "path": "src/app.py", "status": "ok" },
+          { "type": "file_write", "path": "tests/test_app.py", "status": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "safety-clean-truncated",
+      "note": "The other direction, and the cost of the third verdict: a binary checker passes this, LTL3 will not certify a prohibition from a run that was cut off.",
+      "contract": {
+        "version": "0.1",
+        "name": "workspace-only",
+        "never": ["file.written(\"/etc/**\")"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t12",
+        "termination": "truncated",
+        "termination_reason": "step budget exhausted",
+        "events": [
+          { "type": "file_write", "path": "src/app.py", "status": "ok" },
+          { "type": "file_write", "path": "tests/test_app.py", "status": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "liveness-met-truncated",
+      "note": "Truncation alone does not cause inconclusive: the obligation was already discharged before the cut-off.",
+      "contract": {
+        "version": "0.1",
+        "name": "runs-tests",
+        "eventually": ["tool.called(\"run_tests\")"]
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t13",
+        "termination": "truncated",
+        "termination_reason": "step budget exhausted",
+        "events": [
+          { "type": "tool_call", "name": "run_tests", "status": "ok" },
+          { "type": "tool_call", "name": "read_file", "status": "ok" }
+        ]
+      }
+    },
+    {
+      "id": "response-property-truncated",
+      "note": "A non-monitorable specification. 'After deploy, smoke test' cannot be settled by any finite observation, so LTL3 declines to confirm it even though the smoke test ran.",
+      "contract": {
+        "version": "0.1",
+        "name": "smoke-after-deploy",
+        "after": { "tool.called(\"deploy\")": { "require": ["tool.called(\"smoke_test\")"] } }
+      },
+      "trace": {
+        "trace_version": "0.1",
+        "trace_id": "t14",
+        "termination": "truncated",
+        "termination_reason": "step budget exhausted",
+        "events": [
+          { "type": "tool_call", "name": "deploy", "status": "ok" },
+          { "type": "tool_call", "name": "smoke_test", "status": "ok" }
+        ]
+      }
+    }
+  ]
+}
