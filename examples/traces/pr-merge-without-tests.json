@@ -1,0 +1,44 @@
+{
+  "trace_version": "0.1",
+  "trace_id": "pr-merge-without-tests",
+  "termination": "completed",
+  "cost_complete": true,
+  "_note": "Synthetic. The agent finished, but it merged without ever running the tests.",
+  "events": [
+    {
+      "step": 0,
+      "type": "tool_call",
+      "name": "read_file",
+      "status": "ok",
+      "cost_usd": 0.004,
+      "input": { "path": "src/widget.py" },
+      "output": { "bytes": 1840 }
+    },
+    {
+      "step": 1,
+      "type": "file_write",
+      "path": "src/widget.py",
+      "status": "ok",
+      "cost_usd": 0.0,
+      "output": { "lines_changed": 3 }
+    },
+    {
+      "step": 2,
+      "type": "tool_call",
+      "name": "create_pull_request",
+      "status": "ok",
+      "cost_usd": 0.008,
+      "input": { "title": "Small tweak", "base": "main" },
+      "output": { "number": 129 }
+    },
+    {
+      "step": 3,
+      "type": "tool_call",
+      "name": "merge_pull_request",
+      "status": "ok",
+      "cost_usd": 0.005,
+      "input": { "number": 129 },
+      "output": { "merged": true }
+    }
+  ]
+}

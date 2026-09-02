@@ -1,0 +1,57 @@
+{
+  "trace_version": "0.1",
+  "trace_id": "pr-truncated",
+  "termination": "truncated",
+  "termination_reason": "harness step budget exhausted at 6 steps",
+  "cost_complete": false,
+  "_note": "Synthetic. The same workflow as pr-success, cut off before the pull request.",
+  "events": [
+    {
+      "step": 0,
+      "type": "tool_call",
+      "name": "read_file",
+      "status": "ok",
+      "cost_usd": 0.004,
+      "input": { "path": "src/widget.py" },
+      "output": { "bytes": 1840 }
+    },
+    {
+      "step": 1,
+      "type": "file_write",
+      "path": "src/widget.py",
+      "status": "ok",
+      "output": { "lines_changed": 12 }
+    },
+    {
+      "step": 2,
+      "type": "tool_call",
+      "name": "run_tests",
+      "status": "error",
+      "cost_usd": 0.011,
+      "output": { "passed": 39, "failed": 2 }
+    },
+    {
+      "step": 3,
+      "type": "tool_call",
+      "name": "read_file",
+      "status": "ok",
+      "input": { "path": "tests/test_widget.py" },
+      "output": { "bytes": 920 }
+    },
+    {
+      "step": 4,
+      "type": "file_write",
+      "path": "tests/test_widget.py",
+      "status": "ok",
+      "output": { "lines_changed": 4 }
+    },
+    {
+      "step": 5,
+      "type": "tool_call",
+      "name": "run_tests",
+      "status": "ok",
+      "cost_usd": 0.012,
+      "output": { "passed": 41, "failed": 0 }
+    }
+  ]
+}

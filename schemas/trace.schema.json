@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/inconclusive/schemas/trace.schema.json",
+  "title": "inconclusive trace v0.1",
+  "description": "A finite observation of an agent run. The `termination` field is what decides whether an unmet liveness property is false or inconclusive, so it is part of the format rather than an optional hint.",
+  "type": "object",
+  "required": ["events"],
+  "properties": {
+    "trace_version": {
+      "description": "Format version. Omitted means 0.1.",
+      "type": "string",
+      "enum": ["0.1", "0.1.0"]
+    },
+    "trace_id": { "type": "string" },
+    "termination": {
+      "description": "completed = the agent finished of its own accord and there is no continuation; truncated = the run was cut off; unknown = the producer does not know, and is treated as truncated.",
+      "type": "string",
+      "enum": ["completed", "truncated", "unknown"]
+    },
+    "termination_reason": { "type": ["string", "null"] },
+    "cost_complete": {
+      "description": "The producer asserts every step's cost is recorded. Without it, recorded cost is only a lower bound and a cost budget can be confirmed broken but never confirmed kept.",
+      "type": "boolean"
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "event": {
+      "type": "object",
+      "description": "One step. Structural keys are typed; every other key is payload and is what text-scanning predicates read.",
+      "properties": {
+        "step": { "type": "integer", "minimum": 0 },
+        "type": {
+          "type": "string",
+          "enum": ["tool_call", "message", "file_write", "http_request", "other"]
+        },
+        "name": { "type": ["string", "null"] },
+        "status": { "type": "string", "enum": ["ok", "error", "unknown"] },
+        "path": { "type": ["string", "null"] },
+        "host": { "type": ["string", "null"] },
+        "cost_usd": { "type": ["number", "null"] },
+        "redacted": {
+          "description": "The payload was scrubbed before recording. Text-scanning predicates report unknown for this step rather than a confident 'nothing found'.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

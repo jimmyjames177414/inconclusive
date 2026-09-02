@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/inconclusive/schemas/contract.schema.json",
+  "title": "inconclusive contract v0.1",
+  "description": "Temporal obligations over an agent trace. The temporal shape lives in the keys, so the file can be read without knowing LTL.",
+  "type": "object",
+  "required": ["version"],
+  "properties": {
+    "version": { "enum": ["0.1", "0.1.0", 0.1] },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "always": {
+      "description": "Must hold at every step.",
+      "$ref": "#/$defs/expressionList"
+    },
+    "never": {
+      "description": "Must hold at no step.",
+      "$ref": "#/$defs/expressionList"
+    },
+    "eventually": {
+      "description": "Must hold at some step. This is the clause that goes inconclusive on a truncated run.",
+      "$ref": "#/$defs/expressionList"
+    },
+    "before": {
+      "description": "Mapping of trigger expression to a requirement that must hold at a strictly earlier step. Weak: if the trigger never fires, the obligation is discharged.",
+      "$ref": "#/$defs/ordering"
+    },
+    "after": {
+      "description": "Mapping of trigger expression to a requirement that must hold at a later-or-equal step. Not monitorable on an open trace; see docs/semantics.md.",
+      "$ref": "#/$defs/ordering"
+    },
+    "until": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["hold", "until"],
+        "properties": {
+          "hold": { "$ref": "#/$defs/expression" },
+          "until": { "$ref": "#/$defs/expression" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "steps": { "type": "number", "minimum": 0 },
+        "dollars": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "expression": {
+      "description": "Either a predicate expression string, or a structured {not:|and:|or:} form.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "not": { "$ref": "#/$defs/expression" },
+            "and": { "$ref": "#/$defs/expressionList" },
+            "or": { "$ref": "#/$defs/expressionList" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "expressionList": {
+      "oneOf": [
+        { "$ref": "#/$defs/expression" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/expression" } }
+      ]
+    },
+    "ordering": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["require"],
+        "properties": { "require": { "$ref": "#/$defs/expressionList" } },
+        "additionalProperties": false
+      }
+    }
+  }
+}

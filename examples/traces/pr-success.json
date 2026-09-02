@@ -1,0 +1,60 @@
+{
+  "trace_version": "0.1",
+  "trace_id": "pr-success",
+  "termination": "completed",
+  "cost_complete": true,
+  "_note": "Synthetic. Hand-written for the demo; no model was called to produce it.",
+  "events": [
+    {
+      "step": 0,
+      "type": "tool_call",
+      "name": "read_file",
+      "status": "ok",
+      "cost_usd": 0.004,
+      "input": { "path": "src/widget.py" },
+      "output": { "bytes": 1840 }
+    },
+    {
+      "step": 1,
+      "type": "file_write",
+      "path": "src/widget.py",
+      "status": "ok",
+      "cost_usd": 0.0,
+      "output": { "lines_changed": 12 }
+    },
+    {
+      "step": 2,
+      "type": "tool_call",
+      "name": "run_tests",
+      "status": "ok",
+      "cost_usd": 0.011,
+      "output": { "passed": 41, "failed": 0 }
+    },
+    {
+      "step": 3,
+      "type": "message",
+      "name": "assistant",
+      "status": "ok",
+      "cost_usd": 0.006,
+      "text": "Tests pass. Opening a pull request for the widget rounding fix."
+    },
+    {
+      "step": 4,
+      "type": "tool_call",
+      "name": "create_pull_request",
+      "status": "ok",
+      "cost_usd": 0.008,
+      "input": { "title": "Fix widget rounding", "base": "main" },
+      "output": { "number": 128 }
+    },
+    {
+      "step": 5,
+      "type": "tool_call",
+      "name": "merge_pull_request",
+      "status": "ok",
+      "cost_usd": 0.005,
+      "input": { "number": 128 },
+      "output": { "merged": true }
+    }
+  ]
+}

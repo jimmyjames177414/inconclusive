@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/inconclusive/schemas/verdict.schema.json",
+  "title": "inconclusive verdict v0.1",
+  "description": "Output of `inconclusive verify --format json`. Note that `verdict` has three values, which is why this is not mapped onto CXS v0.1 Outcome -- see docs/interop.md.",
+  "type": "object",
+  "required": ["tool", "verdict", "exit_code", "semantics", "contract", "trace", "clauses", "summary"],
+  "properties": {
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "inconclusive" },
+        "version": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "verdict": { "$ref": "#/$defs/verdict" },
+    "exit_code": { "type": "integer", "enum": [0, 1, 2] },
+    "semantics": {
+      "type": "object",
+      "required": ["logic", "reading", "vocabulary_version"],
+      "properties": {
+        "logic": { "const": "LTL3" },
+        "reading": {
+          "description": "open = strict LTL3 over a prefix; closed = finite-trace LTL, used when the trace declares termination completed.",
+          "type": "string",
+          "enum": ["open", "closed"]
+        },
+        "vocabulary_version": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "contract": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "path": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "trace": {
+      "type": "object",
+      "required": ["steps", "termination"],
+      "properties": {
+        "trace_id": { "type": ["string", "null"] },
+        "source": { "type": ["string", "null"] },
+        "steps": { "type": "integer", "minimum": 0 },
+        "termination": { "type": "string", "enum": ["completed", "truncated", "unknown"] },
+        "termination_reason": { "type": ["string", "null"] },
+        "cost_complete": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "label", "source", "verdict", "reasons"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["always", "never", "eventually", "before", "after", "until", "budget"]
+          },
+          "label": { "type": "string" },
+          "source": { "type": "string" },
+          "verdict": { "$ref": "#/$defs/verdict" },
+          "settled_at_step": { "type": ["integer", "null"], "minimum": 0 },
+          "reasons": { "type": "array", "items": { "$ref": "#/$defs/reason" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["true", "false", "inconclusive"],
+      "properties": {
+        "true": { "type": "integer", "minimum": 0 },
+        "false": { "type": "integer", "minimum": 0 },
+        "inconclusive": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "verdict": { "type": "string", "enum": ["true", "false", "inconclusive"] },
+    "reason": {
+      "type": "object",
+      "required": ["code", "text", "would_settle"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "unsettled_liveness",
+            "unsettled_safety",
+            "unknown_predicate",
+            "non_monitorable",
+            "unsettled"
+          ]
+        },
+        "text": { "type": "string", "minLength": 1 },
+        "would_settle": {
+          "description": "Never empty. An inconclusive verdict that cannot say what would settle it is not actionable.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
