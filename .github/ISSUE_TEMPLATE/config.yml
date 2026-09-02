@@ -1,0 +1,17 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The replication study
+    url: https://github.com/jimmyjames177414/inconclusive/labels/help%20wanted
+    about: >-
+      Have a corpus of recorded agent traces with a termination signal and reported
+      pass/fail? That is the study this project needs. See docs/finding.md.
+  - name: I want a full agent test framework
+    url: https://github.com/promptfoo/promptfoo
+    about: >-
+      Use promptfoo. It is MIT, actively developed, and ships ordering constraints,
+      budgets and goal assertions already. This project is a focused checker.
+  - name: I want runtime enforcement
+    url: https://github.com/invariantlabs-ai/invariant
+    about: >-
+      This tool reads recorded traces after the fact and cannot block anything.
+      Invariant Labs does runtime policy enforcement.

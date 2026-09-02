@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # No secrets are configured for this job on purpose: the whole suite must run
+    # offline, with no API key and no model call.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install
+        run: uv pip install --system -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Format check
+        run: ruff format --check .
+
+      - name: Types
+        run: mypy --strict src/
+
+      - name: Tests
+        run: pytest -m "not live"
+
+      - name: Replication harness runs
+        run: python examples/replication/run_study.py
+
+      - name: Demo produces three distinct exit codes
+        shell: bash
+        run: |
+          set +e
+          inconclusive verify examples/safe-pr-workflow.yaml examples/traces/pr-success.json >/dev/null
+          true_code=$?
+          inconclusive verify examples/safe-pr-workflow.yaml examples/traces/pr-merge-without-tests.json >/dev/null
+          false_code=$?
+          inconclusive verify examples/safe-pr-workflow.yaml examples/traces/pr-truncated.json >/dev/null
+          unsettled_code=$?
+          set -e
+          echo "true=$true_code false=$false_code inconclusive=$unsettled_code"
+          test "$true_code" -eq 0
+          test "$false_code" -eq 1
+          test "$unsettled_code" -eq 2
