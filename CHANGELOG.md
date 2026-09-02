@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- README image sources are absolute `raw.githubusercontent.com` URLs. PyPI does not
+  resolve relative paths against the repository, so relative `src` attributes render on
+  GitHub but break on the project page. Markdown links to documentation stay relative.
+- `docs/interop.md` updated: CXS v0.1.1 added an additive `verdict` enum of
+  `true` / `false` / `inconclusive` / `error` to `Outcome`, resolving the gap this project
+  reported. Conformance is still not claimed — `inconclusive` runs no trials — but the
+  reason is now one rather than two.
+
 ## [0.1.0] - 2026-09-02
 
 First release. Alpha.

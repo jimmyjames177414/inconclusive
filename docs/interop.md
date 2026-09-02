@@ -16,32 +16,43 @@ needs to import it.
 
 ## CXS v0.1
 
-The Context Experiment Interchange Spec (CXS) v0.1 describes experiment runs:
-`RunManifest`, `Trial`, `Outcome`. **`inconclusive` does not claim CXS conformance**, for
-two reasons, and it seems better to say so than to emit something that validates but
-misrepresents.
+The Context Experiment Interchange Spec (CXS) describes experiment runs: `RunManifest`,
+`Trial`, `Outcome`. **`inconclusive` does not claim CXS conformance**, and it seems better
+to say so than to emit something that validates but misrepresents.
 
 **It is not a trial runner.** It makes no model calls, applies no interventions, and has
 no dataset. A `RunManifest` from this tool would have empty `models`, empty
 `interventions`, zero `model_calls` and a fabricated `experiment_id`. That is a
-conformance badge attached to nothing.
+conformance badge attached to nothing. This reason is not going away, and it is the only
+one that remains.
 
-**`Outcome` cannot express the verdict.** CXS v0.1 defines:
+### The `Outcome.passed` gap, and how it was resolved
+
+Building v0.1 surfaced a real defect in CXS v0.1, which is recorded here because the
+reasoning is reusable. `Outcome` was defined as:
 
 ```json
 { "trial_id": "...", "scorer": "...", "score": 0.0, "passed": false, "detail": {} }
 ```
 
-`passed` is a boolean. There is no value in it for "inconclusive". Mapping our third
-verdict onto `passed: false` would reintroduce exactly the error this project exists to
-correct, one layer down, and `passed: true` would be worse. Adding `"ltl3":
-"inconclusive"` to `detail` does not help, because any consumer reading `passed` — which
-is the field's whole purpose — would still get the wrong answer.
+`passed` is a boolean, so it had no value for "inconclusive". Mapping the third verdict
+onto `passed: false` would have reintroduced exactly the error this project exists to
+correct, one layer down, and `passed: true` would have been worse. Putting
+`"ltl3": "inconclusive"` in `detail` would not have helped either, because any consumer
+reading `passed` — the field's whole purpose — would still get the wrong answer. So this
+tool declined to emit a lossy `Outcome` and said why.
 
-**Suggested spec change**, offered for whoever owns CXS: make `passed` nullable, or add an
-explicit `verdict` enum of `true` / `false` / `inconclusive` alongside it, with `passed`
-defined as a lossy convenience view. Until then this tool emits its own verdict document
-and says why.
+**CXS v0.1.1 fixed it.** `Outcome` now carries an optional additive `verdict` enum of
+`"true"` / `"false"` / `"inconclusive"` / `"error"`. A producer that can emit
+`inconclusive` or `error` must emit `verdict` and must *omit* `passed` for those values
+rather than guessing, so a reader that understands only `passed` skips the record instead
+of silently misreading it. Aggregators must count `inconclusive` separately and never fold
+it into a pass rate.
+
+That is the right shape, and it removes the second obstacle. The first one stands: a tool
+that runs no trials should not be emitting `Trial`-keyed `Outcome` records regardless of
+how expressive they are. If `inconclusive` ever grows a mode that genuinely executes
+something, emitting CXS `Outcome` with `verdict` is the way to do it.
 
 ## Using the output from another tool
 

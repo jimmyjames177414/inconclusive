@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.jpg" alt="inconclusive" width="100%">
+  <img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/banner.jpg" alt="inconclusive" width="100%">
 </p>
 
 # inconclusive
@@ -36,7 +36,7 @@ implemented it for agent traces, and that the incumbents are wrong in a way you 
 
 No API key. No model. Two recorded traces, one contract.
 
-![inconclusive verifying two traces](docs/demo.png)
+<img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/demo.png" alt="inconclusive verifying two traces" width="100%">
 
 ```console
 $ inconclusive verify examples/safe-pr-workflow.yaml examples/traces/pr-success.json
@@ -349,7 +349,7 @@ Apache-2.0.
 
 <p align="center">
   <a href="https://github.com/jimmyjames177414">
-    <img src="docs/avatar.png" alt="jimmyjames177414" width="80" height="80">
+    <img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/avatar.png" alt="jimmyjames177414" width="80" height="80">
   </a>
   <br>
   <sub>built by <a href="https://github.com/jimmyjames177414">jimmyjames177414</a></sub>
