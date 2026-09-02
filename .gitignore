@@ -13,3 +13,8 @@ venv/
 htmlcov/
 *.log
 .DS_Store
+
+# This is a library, not an application: pinning a resolution here would constrain
+# downstream installs for no benefit. CI installs with `uv pip install -e ".[dev]"`,
+# so the lock is unused. Test against the range in pyproject.toml, not a frozen set.
+uv.lock
