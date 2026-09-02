@@ -9,7 +9,7 @@ description = "Three-valued (LTL3) verification of agent traces: true, false, or
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
-authors = [{ name = "James Miller" }]
+authors = [{ name = "jimmyjames177414" }]
 keywords = [
     "agent",
     "llm",
