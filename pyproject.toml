@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "inconclusive"
+version = "0.1.0"
+description = "Three-valued (LTL3) verification of agent traces: true, false, or inconclusive."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "James Miller" }]
+keywords = [
+    "agent",
+    "llm",
+    "runtime-verification",
+    "temporal-logic",
+    "ltl",
+    "otel",
+    "testing",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-PyYAML>=6.0",
+    "jsonschema>=4.20",
+]
+
+[project.scripts]
+inconclusive = "inconclusive.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jimmyjames177414/inconclusive"
+Source = "https://github.com/jimmyjames177414/inconclusive"
+Issues = "https://github.com/jimmyjames177414/inconclusive/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/inconclusive"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/schemas", "/examples", "/docs", "/README.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: requires a network call or an API key; deselected by default",
+]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    # The predicate registry intentionally shadows builtin-ish names in user-facing strings.
+    "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unreachable = true
+files = ["src"]
