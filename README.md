@@ -1,45 +1,37 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/banner.jpg" alt="inconclusive" width="100%">
-</p>
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/banner.jpg" alt="inconclusive" width="100%">
 
 # inconclusive
 
 **Your agent test says FAIL. Did the property fail, or did the run just end?**
 
+[![CI](https://github.com/jimmyjames177414/inconclusive/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmyjames177414/inconclusive/actions/workflows/ci.yml)
+[![licence](https://img.shields.io/badge/licence-Apache--2.0-green)](LICENSE)
+[![python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.13-blue)](#install)
+
+</div>
+
 ---
 
-## WHAT IS THIS?
+Your CI asserts `eventually: pull_request.created`. The run hit its tool-call budget and
+stopped. Every agent trace checker surveyed reports **FAIL** — and on a finite trace that is
+formally wrong. Bauer, Leucker & Schallhart proved in 2011 that finite-trace monitoring needs
+three values: `eventually p` on a run that merely *ended* is **inconclusive**, not false. Some
+continuations contain `p` and some do not, so the observation settles nothing. A binary checker
+has nowhere to put "we don't know", so it quietly files it under "your agent is broken" — and
+you go and debug a bug that is not there.
 
-A checker for recorded agent runs that returns **three** answers instead of two: `true`,
-`false`, and `inconclusive`.
+**Plainly: this is runtime verification with agent-shaped vocabulary. LTL₃ is from 2011 and we
+are implementing it, not inventing it.** The contribution is that nobody has implemented it for
+agent traces, and that the incumbents are wrong in a way you can prove.
 
-It needs no API key, makes no model calls, and has no network access at all. Point it at a
-contract and a trace file.
-
-## WHY DOES IT EXIST?
-
-Your CI asserts `eventually: pull_request.created`. The run hit its tool-call budget at
-step 31 and stopped. Every agent trace checker surveyed reports **FAIL**.
-
-On a finite trace that is formally wrong. Bauer, Leucker & Schallhart proved in 2011 that
-finite-trace monitoring needs three values: `eventually p` on a run that ended without `p`
-is **inconclusive**, not false. Some continuations contain `p` and some do not, so the
-observation settles nothing. A binary checker has nowhere to put "we don't know", so it
-quietly files it under "your agent is broken" — and you go and debug a bug that is not
-there.
-
-**Plainly: this is runtime verification with agent-shaped vocabulary. LTL₃ is from 2011
-and we are implementing it, not inventing it.** The contribution is that nobody has
-implemented it for agent traces, and that the incumbents are wrong in a way you can prove.
-
-## SHOW ME IT WORKING
-
-No API key. No model. Two recorded traces, one contract.
-
-<img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/demo.png" alt="inconclusive verifying two traces" width="100%">
+No API key, no model calls, no network access at all — point it at a contract and a trace:
 
 ```console
-$ inconclusive verify examples/safe-pr-workflow.yaml examples/traces/pr-success.json
+$ git clone -q https://github.com/jimmyjames177414/inconclusive && cd inconclusive
+$ uvx --from git+https://github.com/jimmyjames177414/inconclusive inconclusive verify \
+      examples/safe-pr-workflow.yaml examples/traces/pr-success.json
 
 TRUE  safe-pr-workflow
 trace pr-success: 6 step(s), termination completed
@@ -89,9 +81,23 @@ trace pr-truncated: 6 step(s), termination truncated (harness step budget exhaus
 exit 2
 ```
 
+<div align="center">
+<img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/demo.png" alt="inconclusive verifying two traces" width="100%">
+</div>
+
 Note the fourth clause. **"Run tests before merging" still settles TRUE on a truncated
 run** — the requirement was met at step 2 and no continuation can undo that. Truncation
-does not make everything unknowable; it makes exactly the unsettled things unknown.
+does not make everything unknowable; it makes exactly the unsettled things unknown. That is
+the whole decision, per clause:
+
+```mermaid
+flowchart TD
+    A["one clause, over the steps<br/>actually recorded"] --> B{"already settled by<br/>what was observed?"}
+    B -->|yes| C["<b>TRUE</b> or <b>FALSE</b><br/>no continuation can change it"]
+    B -->|no| D{"did the trace end?"}
+    D -->|"termination: completed"| E["<b>TRUE</b> or <b>FALSE</b><br/>finite-trace reading"]
+    D -->|"truncated, or unknown"| F["<b>INCONCLUSIVE</b><br/>plus what would settle it"]
+```
 
 And a genuine violation is still a violation:
 
@@ -105,7 +111,7 @@ FALSE  safe-pr-workflow
 exit 1
 ```
 
-### Exit codes are the point
+## Why there are three exit codes
 
 | code | meaning |
 |---|---|
@@ -117,17 +123,27 @@ exit 1
 Three distinct codes, so **you** decide whether inconclusive is acceptable in your
 pipeline. `test $? -le 2` accepts it. A bare check for `0` does not. Neither is imposed.
 
-## INSTALL
+## Install
+
+Nothing is published to PyPI. Run it straight from the repository:
 
 ```bash
-uvx inconclusive verify contract.yaml trace.json     # no install
-pipx run inconclusive verify contract.yaml trace.json
-pip install inconclusive
+uvx --from git+https://github.com/jimmyjames177414/inconclusive inconclusive predicates
 ```
+
+Or put it on your `PATH`, which is what the rest of this README assumes when it writes a bare
+`inconclusive`:
+
+```bash
+uv tool install git+https://github.com/jimmyjames177414/inconclusive
+```
+
+The example contracts and traces live in the repository rather than the wheel, so clone it if
+you want to run the commands above.
 
 Python 3.10+. One runtime dependency (PyYAML).
 
-## THE CONTRACT
+## Writing a contract
 
 The temporal shape lives in the keys, so you can read a contract without knowing LTL.
 
@@ -156,10 +172,10 @@ budget:
 
 Also `after:` and `until:`. Full operator table in [`docs/semantics.md`](docs/semantics.md).
 
-## THE PART THAT ISN'T ABOUT TIME
+## "Unknown" is not only about the future
 
-`unknown` is not only about the future. A predicate returns `unknown` when the trace does
-not carry the field it reads, and that propagates:
+A predicate returns `unknown` when the trace does not carry the field it reads, and that
+propagates through the same three values:
 
 ```
   INCONCLUSIVE  budget dollars <= 0.5
@@ -177,7 +193,7 @@ that cannot make that distinction reports a pass it did not earn.
 `secrets.exposed` works the same way: a step marked `redacted: true` is `unknown`, not
 clean.
 
-## THE PREDICATE VOCABULARY
+## What the predicates can see
 
 `tool.called` · `tool.failed` · `file.written` · `http.request` · `secrets.exposed` ·
 `cost.exceeded` · `steps.exceeded` · `json.path` · `json.equals`
@@ -191,7 +207,7 @@ false "secret detected" that blocks a pipeline teaches you to ignore the tool, w
 worse than detecting nothing. Roughly half of `tests/test_secrets.py` is strings that must
 *not* match.
 
-## TRACES
+## Traces, and the one field that decides everything
 
 The [documented JSON format](docs/trace-format.md), or OpenTelemetry GenAI spans:
 
@@ -208,10 +224,9 @@ OTLP has no way to say whether an agent finished or was killed, so plain span ex
 as `unknown`. The loader will not guess, and it will not derive cost from token counts
 either; that would need a price table we would have to invent.
 
-## PRIOR ART
+## Prior art, cited rather than claimed
 
-Cited by name, because building on this work is what makes the repo credible and claiming
-to have invented it would not.
+Building on this work is what makes the repo credible. Claiming to have invented it would not.
 
 **[promptfoo](https://github.com/promptfoo/promptfoo)** — 24k+ stars, MIT, acquired by
 OpenAI, pushed daily. Ships `trajectory:tool-sequence` for ordering, `trajectory:step-count`
@@ -250,7 +265,7 @@ Agents* ([arXiv:2608.14590](https://arxiv.org/abs/2608.14590), 38 studies 2022�
 Full analysis, including what this project must never claim, in
 [`NOVELTY.md`](NOVELTY.md).
 
-## WHAT THIS IS NOT
+## What this is not
 
 * **Not a runtime gateway.** It cannot block anything. It reads recorded traces after the
   fact. Runtime enforcement is Invariant Labs' job.
@@ -258,7 +273,7 @@ Full analysis, including what this project must never claim, in
   dashboard. Use promptfoo.
 * **Not novel temporal logic.** LTL₃ is 15 years old.
 
-## HONEST LIMITATIONS
+## Honest limitations
 
 * **The finite-trace reading is a documented choice, not the only defensible one.** A
   `completed` trace switches to finite-trace LTL. Strict LTL₃ has no such notion; we added
@@ -278,10 +293,10 @@ Full analysis, including what this project must never claim, in
 * **This is the narrowest project its author has shipped, on purpose.** The generic
   agent-contract language it started as was abandoned because promptfoo already ships it.
 
-## THE HONEST EXPERIMENT
+## The experiment that decides whether this deserves to exist
 
-The question that decides whether this deserves to exist: *of the agent-test failures
-people actually report, what fraction are inconclusive rather than false?*
+The question: *of the agent-test failures people actually report, what fraction are
+inconclusive rather than false?*
 
 **That study has not been run.** No public corpus was re-verified; the v0.1 build had no
 network access. It is a [`help wanted` issue](https://github.com/jimmyjames177414/inconclusive/labels/help%20wanted).
@@ -306,7 +321,7 @@ Two things there *are* corpus-independent:
 If the real study comes back near zero, the recommendation is to write it up and archive
 the repo. That is on the record here before the result is.
 
-## NOT BUILT YET
+## Not built yet
 
 Each is an issue, not a stub. A stub that looks implemented is worse than an admitted gap.
 
@@ -318,7 +333,7 @@ Each is an issue, not a stub. A stub that looks implemented is worse than an adm
 * contract synthesis from traces
 * runtime enforcement — explicitly out of scope, that is Invariant's job
 
-## DEVELOPING
+## Developing
 
 ```bash
 git clone https://github.com/jimmyjames177414/inconclusive
@@ -341,7 +356,7 @@ check this project, check that file.**
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). Adding a predicate or a trace loader is a good
 first issue.
 
-## LICENCE
+## Licence
 
 Apache-2.0.
 
