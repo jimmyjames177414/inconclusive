@@ -17,7 +17,7 @@ needs to import it.
 ## CXS v0.1
 
 The Context Experiment Interchange Spec (CXS) describes experiment runs: `RunManifest`,
-`Trial`, `Outcome`. **`inconclusive` does not claim CXS conformance**, and it seems better
+`Trial`, `Outcome`. `inconclusive` does not claim CXS conformance, and it seems better
 to say so than to emit something that validates but misrepresents.
 
 **It is not a trial runner.** It makes no model calls, applies no interventions, and has
@@ -39,7 +39,7 @@ reasoning is reusable. `Outcome` was defined as:
 onto `passed: false` would have reintroduced exactly the error this project exists to
 correct, one layer down, and `passed: true` would have been worse. Putting
 `"ltl3": "inconclusive"` in `detail` would not have helped either, because any consumer
-reading `passed` — the field's whole purpose — would still get the wrong answer. So this
+reading `passed` (the field's whole purpose) would still get the wrong answer. So this
 tool declined to emit a lossy `Outcome` and said why.
 
 **CXS v0.1.1 fixed it.** `Outcome` now carries an optional additive `verdict` enum of

@@ -8,7 +8,7 @@ from it.
 
 If a binary checker reports FAIL on a truncated agent run, was that a failure or was it
 the harness switching the lights off? Re-verify existing agent test assertions under LTL₃
-and report what fraction of reported failures turn out to be **inconclusive** rather than
+and report what fraction of reported failures turn out to be inconclusive rather than
 false.
 
 That number decides whether this project deserves to exist. If it is material, the
@@ -33,15 +33,15 @@ A harness that does the comparison, and a run of it over 14 hand-written cases.
 `examples/replication/run_study.py` evaluates every clause twice with the same parser, the
 same predicates and the same evaluator, so the only variable is the semantics:
 
-* **baseline** — treat the trace as the complete run, and call anything not provably true
+* `baseline`: treat the trace as the complete run, and call anything not provably true
   a failure. That is what every checker surveyed in `NOVELTY.md` does, and the second half
   is the honest model of a two-valued `assert`, which has nowhere to put "unknown".
-* **ltl3** — let the trace's own `termination` field select the reading.
+* `ltl3`: let the trace's own `termination` field select the reading.
 
 Two rates come out, not one. Reporting only the first would be advocacy:
 
-* **reclassified failures** — baseline fails, LTL₃ says inconclusive. The claim.
-* **unconfirmed passes** — baseline passes, LTL₃ says inconclusive. The cost.
+* reclassified failures: baseline fails, LTL₃ says inconclusive. The claim.
+* unconfirmed passes: baseline passes, LTL₃ says inconclusive. The cost.
 
 ### The measured result
 
@@ -106,7 +106,7 @@ establishes that the harness works end to end and that the mechanism is inspecta
 Two structural results fall straight out of the semantics, and they hold for any corpus:
 
 **1. On a truncated or unlabelled trace, an unmet liveness clause is inconclusive 100% of
-the time.** Not "usually" — always. No finite prefix can settle `F p` false while
+the time.** Not "usually". Always. No finite prefix can settle `F p` false while
 continuations exist. So the reclassification rate is not really an empirical quantity
 about the checker at all. It decomposes into two quantities about *your* corpus:
 
@@ -116,7 +116,7 @@ reclassified share  =  (share of failing clauses that are liveness-shaped)
 ```
 
 Both of those are facts about how people write agent tests and how their harnesses record
-runs. **Neither has been measured here, and both are what the real study should report.**
+runs. Neither has been measured here, and both are what the real study should report.
 A study that reports only the product hides the interesting part.
 
 **2. LTL₃ never softens a settled violation.** Every row in the table above where a
@@ -130,14 +130,14 @@ bug, it can only stop claiming certainty the run did not support.
 
 Two of fourteen clauses are passes that LTL₃ will not confirm:
 
-* `safety-clean-truncated` — a prohibition that was not violated in the observed part of a
+* `safety-clean-truncated`: a prohibition that was not violated in the observed part of a
   run that got cut off. A binary checker calls that a pass. It has not earned it.
-* `response-property-truncated` — `after deploy require smoke_test` is non-monitorable, so
+* `response-property-truncated`: `after deploy require smoke_test` is non-monitorable, so
   no finite observation confirms it even though the smoke test ran.
 
 If your CI treats exit code 2 as failure, adopting this tool will convert some green runs
-to red. That is the honest trade and the README says so next to the exit codes: **you
-decide whether inconclusive is acceptable**, and for most safety properties the right
+to red. That is the honest trade and the README says so next to the exit codes: you
+decide whether inconclusive is acceptable, and for most safety properties the right
 answer is to record `termination: completed` so it settles.
 
 ## If the real study comes back near zero

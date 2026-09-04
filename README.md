@@ -15,18 +15,18 @@
 ---
 
 Your CI asserts `eventually: pull_request.created`. The run hit its tool-call budget and
-stopped. Every agent trace checker surveyed reports **FAIL** — and on a finite trace that is
+stopped. Every agent trace checker surveyed reports **FAIL**. On a finite trace that is
 formally wrong. Bauer, Leucker & Schallhart proved in 2011 that finite-trace monitoring needs
 three values: `eventually p` on a run that merely *ended* is **inconclusive**, not false. Some
 continuations contain `p` and some do not, so the observation settles nothing. A binary checker
-has nowhere to put "we don't know", so it quietly files it under "your agent is broken" — and
+has nowhere to put "we don't know", so it quietly files it under "your agent is broken", and
 you go and debug a bug that is not there.
 
 **Plainly: this is runtime verification with agent-shaped vocabulary. LTL₃ is from 2011 and we
 are implementing it, not inventing it.** The contribution is that nobody has implemented it for
 agent traces, and that the incumbents are wrong in a way you can prove.
 
-No API key, no model calls, no network access at all — point it at a contract and a trace:
+No API key, no model calls, no network access at all. Point it at a contract and a trace:
 
 ```console
 $ git clone -q https://github.com/jimmyjames177414/inconclusive && cd inconclusive
@@ -85,10 +85,10 @@ exit 2
 <img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/demo.png" alt="inconclusive verifying two traces" width="100%">
 </div>
 
-Note the fourth clause. **"Run tests before merging" still settles TRUE on a truncated
-run** — the requirement was met at step 2 and no continuation can undo that. Truncation
-does not make everything unknowable; it makes exactly the unsettled things unknown. That is
-the whole decision, per clause:
+Note the fourth clause. "Run tests before merging" still settles TRUE on a truncated run:
+the requirement was met at step 2 and no continuation can undo that. Truncation does not
+make everything unknowable; it makes exactly the unsettled things unknown. That is the
+whole decision, per clause:
 
 ```mermaid
 flowchart TD
@@ -118,10 +118,10 @@ exit 1
 | `0` | true |
 | `1` | false |
 | `2` | **inconclusive** |
-| `3` | the tool itself failed — never a verdict |
+| `3` | the tool itself failed, never a verdict |
 
-Three distinct codes, so **you** decide whether inconclusive is acceptable in your
-pipeline. `test $? -le 2` accepts it. A bare check for `0` does not. Neither is imposed.
+Three distinct codes, so you decide whether inconclusive is acceptable in your pipeline.
+`test $? -le 2` accepts it. A bare check for `0` does not. Neither is imposed.
 
 ## Install
 
@@ -187,7 +187,7 @@ propagates through the same three values:
       trace.
 ```
 
-The tool distinguishes **"the budget was kept"** from **"we never measured"**. A checker
+The tool distinguishes "the budget was kept" from "we never measured". A checker
 that cannot make that distinction reports a pass it did not earn.
 
 `secrets.exposed` works the same way: a step marked `redacted: true` is `unknown`, not
@@ -201,8 +201,8 @@ clean.
 Run `inconclusive predicates` to print them. Full table, including exactly when each
 returns `unknown`, in [`docs/predicates.md`](docs/predicates.md).
 
-**`secrets.exposed` uses explicit documented credential formats — AWS, GitHub, OpenAI,
-Anthropic, Slack, Google, Stripe, PEM, JWT, URL basic-auth — and no entropy heuristic.** A
+`secrets.exposed` uses explicit documented credential formats (AWS, GitHub, OpenAI,
+Anthropic, Slack, Google, Stripe, PEM, JWT, URL basic-auth) and no entropy heuristic. A
 false "secret detected" that blocks a pipeline teaches you to ignore the tool, which is
 worse than detecting nothing. Roughly half of `tests/test_secrets.py` is strings that must
 *not* match.
@@ -217,7 +217,7 @@ inconclusive verify contract.yaml otel-spans.json    # auto-detected
 
 The field that matters is `termination`: `completed`, `truncated`, or `unknown`. It decides
 whether an unmet `eventually` is *false* or *inconclusive*. Omitted means `unknown`, which
-is treated as truncated — assuming a run finished is the assumption that manufactures false
+is treated as truncated. Assuming a run finished is the assumption that manufactures false
 failures.
 
 OTLP has no way to say whether an agent finished or was killed, so plain span exports load
@@ -228,69 +228,69 @@ either; that would need a price table we would have to invent.
 
 Building on this work is what makes the repo credible. Claiming to have invented it would not.
 
-**[promptfoo](https://github.com/promptfoo/promptfoo)** — 24k+ stars, MIT, acquired by
+**[promptfoo](https://github.com/promptfoo/promptfoo)**: 24k+ stars, MIT, acquired by
 OpenAI, pushed daily. Ships `trajectory:tool-sequence` for ordering, `trajectory:step-count`
 and `cost` for budgets, `trajectory:goal-success`, a `not-` prefix that inverts any
-assertion, OpenTelemetry ingestion and a CI action. **Every construct in this project's
-original proposal maps onto something promptfoo already ships, except the third verdict.**
+assertion, OpenTelemetry ingestion and a CI action. Every construct in this project's
+original proposal maps onto something promptfoo already ships, except the third verdict.
 If you want an agent test framework, use promptfoo. This is a focused checker, not a
 framework, and it is not trying to replace it.
 
-**[Invariant Labs](https://github.com/invariantlabs-ai/invariant)** — a runtime security
+**[Invariant Labs](https://github.com/invariantlabs-ai/invariant)** is a runtime security
 gateway with a trace-matching policy language: `->` for "occurs, then later", `~>` for
-immediate succession, `count(min=, max=)`. Prohibition-only — every rule head is `raise` —
+immediate succession, `count(min=, max=)`. Prohibition-only (every rule head is `raise`),
 so there is no `must`, no `eventually`, no `always`. It sits between your app and your
-tools at runtime. **This tool is offline and CI-time. It is not a gateway and cannot stop
-anything.**
+tools at runtime. This tool is offline and CI-time. It is not a gateway and cannot stop
+anything.
 
-**[relari-ai/agent-contracts](https://github.com/relari-ai/agent-contracts)** — Apache-2.0,
+**[relari-ai/agent-contracts](https://github.com/relari-ai/agent-contracts)**: Apache-2.0,
 preconditions / pathconditions / postconditions, offline verification against recorded OTel
 traces and live runtime certification. Its requirements are natural-language strings graded
 by an LLM monitor rather than formal predicates.
 
 **Bauer, Leucker & Schallhart**, *Runtime Verification for LTL and TLTL*, ACM TOSEM 20(4),
-2011 — the three-valued semantics. **This is their result. We implement it.**
+2011: the three-valued semantics. **This is their result. We implement it.**
 
 **Eisner, Fisman, Havlicek, Lustig, McIsaac & Van Campenhout**, *Reasoning with Temporal
-Logic on Truncated Paths*, CAV 2003 — truncated versus terminated paths, which is where the
+Logic on Truncated Paths*, CAV 2003: truncated versus terminated paths, which is where the
 `termination` field comes from.
 
 **MonPoly** and the runtime verification field generally have monitored first-order metric
 temporal logic over logs for over a decade.
 
-Also relevant: **Ye & Tan**, *Agent Contracts* (COINE 2026 @ AAMAS), **ContractBench**
+Also relevant: Ye & Tan, *Agent Contracts* (COINE 2026 @ AAMAS), ContractBench
 ([arXiv:2605.17281](https://arxiv.org/pdf/2605.17281)), and the survey *Toward Safe LLM
-Agents* ([arXiv:2608.14590](https://arxiv.org/abs/2608.14590), 38 studies 2022–2026).
+Agents* ([arXiv:2608.14590](https://arxiv.org/abs/2608.14590), 38 studies 2022-2026).
 
 Full analysis, including what this project must never claim, in
 [`NOVELTY.md`](NOVELTY.md).
 
 ## What this is not
 
-* **Not a runtime gateway.** It cannot block anything. It reads recorded traces after the
-  fact. Runtime enforcement is Invariant Labs' job.
-* **Not a test framework.** No dataset loading, no model calls, no scoring, no reporting
+* Not a runtime gateway. It cannot block anything. It reads recorded traces after the fact.
+  Runtime enforcement is Invariant Labs' job.
+* Not a test framework. No dataset loading, no model calls, no scoring, no reporting
   dashboard. Use promptfoo.
-* **Not novel temporal logic.** LTL₃ is 15 years old.
+* Not novel temporal logic. LTL₃ is 15 years old.
 
 ## Honest limitations
 
-* **The finite-trace reading is a documented choice, not the only defensible one.** A
+* The finite-trace reading is a documented choice, not the only defensible one. A
   `completed` trace switches to finite-trace LTL. Strict LTL₃ has no such notion; we added
   it because without it every safety property is permanently inconclusive and the tool is
   useless. [`docs/semantics.md`](docs/semantics.md) argues it. You may disagree.
-* **`secrets.exposed` is pattern-based and will miss things.** Anything unprefixed —
-  most database passwords, any bearer token that is just a random string. Deliberate: the
+* `secrets.exposed` is pattern-based and will miss things. Anything unprefixed (most
+  database passwords, any bearer token that is just a random string). Deliberate: the
   alternative is false positives.
-* **Non-monitorability is detected syntactically, for `after` only.** Deciding it in
-  general needs the Büchi automaton construction, which is not implemented. If the grammar
-  grows, this check must grow with it.
+* Non-monitorability is detected syntactically, for `after` only. Deciding it in general
+  needs the Büchi automaton construction, which is not implemented. If the grammar grows,
+  this check must grow with it.
 * **The replication study has not been run.** See below.
-* **No past-time operators, no metric or timed operators, no `next`.**
-* **The evaluator's exactness rests on an assumption** — that propositions are freely and
+* No past-time operators, no metric or timed operators, no `next`.
+* The evaluator's exactness rests on an assumption: that propositions are freely and
   independently assignable in unobserved future states. True for this vocabulary; stated
   explicitly in `docs/semantics.md` because it would not survive a richer logic.
-* **This is the narrowest project its author has shipped, on purpose.** The generic
+* This is the narrowest project its author has shipped, on purpose. The generic
   agent-contract language it started as was abandoned because promptfoo already ships it.
 
 ## The experiment that decides whether this deserves to exist
@@ -302,7 +302,7 @@ inconclusive rather than false?*
 network access. It is a [`help wanted` issue](https://github.com/jimmyjames177414/inconclusive/labels/help%20wanted).
 
 What ships is the harness (`examples/replication/run_study.py`) and a run of it over 14
-cases the author wrote by hand. It reports 50% of binary failures reclassified — and
+cases the author wrote by hand. It reports 50% of binary failures reclassified, and
 [`docs/finding.md`](docs/finding.md) spends more words explaining why you must not quote
 that number than reporting it, because **it measures the author's fixture choices, not the
 world**. The block in that file is asserted against a live run in CI, so it cannot go stale
@@ -310,10 +310,10 @@ or be hand-edited.
 
 Two things there *are* corpus-independent:
 
-1. On a truncated or unlabelled trace an unmet liveness clause is inconclusive **100%** of
-   the time — it is forced by the semantics. So the interesting quantity is not the flip
-   rate but the base rate of truncated failing runs in real CI, which nobody has measured.
-2. **LTL₃ never softens a settled violation.** Every real violation in the corpus stays
+1. On a truncated or unlabelled trace an unmet liveness clause is inconclusive 100% of the
+   time. It is forced by the semantics. So the interesting quantity is not the flip rate
+   but the base rate of truncated failing runs in real CI, which nobody has measured.
+2. LTL₃ never softens a settled violation. Every real violation in the corpus stays
    `false`, including on truncated traces, and that is asserted as a test. Turning on the
    third verdict cannot hide a bug; it can only stop claiming certainty the run did not
    support.
@@ -325,13 +325,13 @@ the repo. That is on the record here before the result is.
 
 Each is an issue, not a stub. A stub that looks implemented is worse than an admitted gap.
 
-* the large public replication study — `help wanted`
+* the large public replication study (`help wanted`)
 * past-time operators (`once`, `since`), metric and timed operators
 * general monitorability analysis via the automaton construction
-* LangGraph / MCP / LangSmith trace loaders — `good first issue`
+* LangGraph / MCP / LangSmith trace loaders (`good first issue`)
 * full JSONPath (v0.1 has a documented dotted-path subset)
 * contract synthesis from traces
-* runtime enforcement — explicitly out of scope, that is Invariant's job
+* runtime enforcement: explicitly out of scope, that is Invariant's job
 
 ## Developing
 
@@ -350,8 +350,8 @@ v0.1; the marker exists so the convention holds if one is ever added.
 
 [`tests/test_ltl3.py`](tests/test_ltl3.py) is the most important file in the repository: a
 table of hand-derived cases covering every operator on satisfied, violated and truncated
-traces, each carrying the reasoning that produced its expected value. **If you want to
-check this project, check that file.**
+traces, each carrying the reasoning that produced its expected value. If you want to check
+this project, check that file.
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). Adding a predicate or a trace loader is a good
 first issue.

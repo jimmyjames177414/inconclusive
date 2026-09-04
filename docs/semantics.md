@@ -36,11 +36,11 @@ tool that can never say "this run was fine" is not a tool.
 
 The resolution is older than LTL₃ and is about a distinction LTL₃ does not make. Eisner,
 Fisman, Havlicek, Lustig, McIsaac & Van Campenhout, *Reasoning with Temporal Logic on
-Truncated Paths*, CAV 2003, separate a path that was **truncated** from one that simply
-**ended**. For an agent run that distinction is concrete and observable:
+Truncated Paths*, CAV 2003, separate a path that was truncated from one that simply
+ended. For an agent run that distinction is concrete and observable:
 
-* the agent finished its work and stopped — there is no continuation;
-* the agent hit a step budget, a timeout, a crash or a cancellation — continuations exist
+* the agent finished its work and stopped: there is no continuation;
+* the agent hit a step budget, a timeout, a crash or a cancellation: continuations exist
   that were not recorded.
 
 So the trace carries a `termination` field, and it selects the reading:
@@ -55,12 +55,12 @@ So the trace carries a `termination` field, and it selects the reading:
 finished is precisely the assumption that turns "we stopped watching" into "your agent is
 broken". A tool that guesses `completed` would reproduce the bug it exists to fix.
 
-**This is an extension of LTL₃, not LTL₃ itself.** LTL₃ as published has no notion of a
+This is an extension of LTL₃, not LTL₃ itself. LTL₃ as published has no notion of a
 terminated word. We are combining it with the truncated-path distinction, and saying so
 here rather than implying the whole design came out of the 2011 paper.
 
-The practical consequence for a user: **if your harness knows the agent finished, record
-`termination: completed`** and safety properties will settle. If it does not know, the
+The practical consequence for a user: if your harness knows the agent finished, record
+`termination: completed`, and safety properties will settle. If it does not know, the
 tool will tell you it does not know, and `--explain` will say that recording it would
 settle the clause.
 
@@ -68,8 +68,8 @@ settle the clause.
 
 For each subformula the evaluator fills two boolean arrays over positions `0..n`:
 
-* `must[i]` — φ holds at position `i` under **every** continuation (settled true)
-* `may[i]` — φ holds at position `i` under **some** continuation (not settled false)
+* `must[i]`: φ holds at position `i` under **every** continuation (settled true)
+* `may[i]`: φ holds at position `i` under **some** continuation (not settled false)
 
 Then `[u |= φ]` is `true` if `must[0]`, `false` if `not may[0]`, and inconclusive
 otherwise. The inductive step is the usual unrolling:
@@ -84,7 +84,7 @@ and / or      pointwise                                pointwise
 atom          must[i] = (value is TRUE)                may[i] = (value is not FALSE)
 ```
 
-Only the value at position `n` — past the last observed step — differs between the two
+Only the value at position `n`, past the last observed step, differs between the two
 readings, which is why the reading is one function (`_past_end`) rather than a fork
 through the evaluator.
 
@@ -95,7 +95,7 @@ stack; a 5,000-step trace is a test case. Complexity is `O(|φ| · n)`.
 
 The past-the-end values are computed structurally, assuming atomic propositions are
 **freely and independently assignable in unobserved future states**. That assumption holds
-for this vocabulary — a predicate reads fields of a step that has not happened, and no
+for this vocabulary: a predicate reads fields of a step that has not happened, and no
 predicate implies another. Under it the computation is exact LTL₃ for this grammar, not an
 approximation.
 
@@ -110,10 +110,10 @@ Some formulas cannot be settled by *any* finite observation, in either direction
 al. call these non-monitorable. `after X require Y` is one: it desugars to
 `G(¬X ∨ F Y)`, and
 
-* no prefix settles it true — a continuation could add another `X` with no `Y`;
-* no prefix settles it false — a continuation could always supply the missing `Y`.
+* no prefix settles it true: a continuation could add another `X` with no `Y`;
+* no prefix settles it false: a continuation could always supply the missing `Y`.
 
-So on an open trace `after` is **inconclusive by construction**, and the tool says so in
+So on an open trace `after` is inconclusive by construction, and the tool says so in
 those words rather than implying the run was at fault:
 
 ```
@@ -123,8 +123,8 @@ certainly false. This is a property of the specification, not of this run.
 ```
 
 `after` is the only v0.1 construct that can produce a non-monitorable formula, and the
-tool recognises it syntactically. **Deciding monitorability in general is not implemented**
-— that needs the automaton construction — and is listed under "Not built yet". If the
+tool recognises it syntactically. Deciding monitorability in general is not implemented
+(that needs the automaton construction) and is listed under "Not built yet". If the
 grammar grows, this check will need to grow with it or it will quietly stop covering
 everything.
 
@@ -142,8 +142,8 @@ and:  false if any false, else unknown if any unknown, else true
 or:   true  if any true,  else unknown if any unknown, else false
 ```
 
-So `never cost.exceeded(0.50)` on a trace with no cost data is inconclusive **even on a
-completed run**. The tool distinguishes "the budget was kept" from "we never measured",
+So `never cost.exceeded(0.50)` on a trace with no cost data is inconclusive even on a
+completed run. The tool distinguishes "the budget was kept" from "we never measured",
 and a checker that cannot make that distinction is reporting a pass it did not earn. See
 [`predicates.md`](predicates.md) for the exact condition per predicate.
 
@@ -172,7 +172,7 @@ obligation.
 * Eisner, Fisman, Havlicek, Lustig, McIsaac & Van Campenhout. *Reasoning with Temporal
   Logic on Truncated Paths.* CAV 2003. Truncated vs terminated paths.
 * Basin, Klaedtke, Müller & Zălinescu. *Monitoring Metric First-Order Temporal Properties.*
-  The MonPoly line of work — first-order metric temporal logic over logs, for a decade.
+  The MonPoly line of work: first-order metric temporal logic over logs, for a decade.
 
 ## Where to check this
 

@@ -7,14 +7,14 @@ sockets, and calls no model. It reads two files you point it at and writes a rep
 
 The realistic risk surface is therefore small but not empty:
 
-* **It reads traces that may contain credentials.** That is the point of
-  `secrets.exposed`. It never writes payload contents to its output — reports name the
-  predicate and the step index, never the matched string — but the trace file itself is
+* It reads traces that may contain credentials. That is the point of
+  `secrets.exposed`. It never writes payload contents to its output (reports name the
+  predicate and the step index, never the matched string), but the trace file itself is
   sensitive and should be treated as such.
-* **`secrets.exposed` will miss things.** It matches explicit documented credential
+* `secrets.exposed` will miss things. It matches explicit documented credential
   formats only. Do not treat a `true` verdict on `never secrets.exposed` as proof that a
   trace is safe to publish. See `docs/predicates.md` for exactly what is covered.
-* **Contract and trace files are parsed, not executed.** YAML is loaded with
+* Contract and trace files are parsed, not executed. YAML is loaded with
   `yaml.safe_load`. There is no plugin loading, no `eval`, and no code path that imports
   anything named in an input file.
 

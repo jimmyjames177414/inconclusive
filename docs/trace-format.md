@@ -44,7 +44,7 @@ worth getting right. Omitting it means `unknown`, which is treated as truncated.
 
 ### Event fields
 
-Structural keys are read into typed fields. **Every other key is payload**, and payload is
+Structural keys are read into typed fields. Every other key is payload, and payload is
 what text-scanning predicates such as `secrets.exposed` look at.
 
 | field | type | used by |
@@ -57,10 +57,10 @@ what text-scanning predicates such as `secrets.exposed` look at.
 | `cost_usd` | number | `cost.exceeded` |
 | `redacted` | bool | `secrets.exposed` returns `unknown` for the step |
 | `step` | integer | ignored; ordering is array order |
-| *anything else* | any JSON | payload — scanned by `secrets.exposed`, addressable by `json.path` |
+| *anything else* | any JSON | payload: scanned by `secrets.exposed`, addressable by `json.path` |
 
 Absent is meaningfully different from empty. A predicate that needs a field the event does
-not carry returns `unknown` rather than guessing — that is the whole point of the third
+not carry returns `unknown` rather than guessing. That is the whole point of the third
 value, and [`predicates.md`](predicates.md) has the per-predicate condition.
 
 `json.path` and `json.equals` address the **raw** event object, including the structural
@@ -82,8 +82,8 @@ Standard OTLP/JSON: `resourceSpans` → `scopeSpans` → `spans`. Spans are orde
 | `gen_ai.usage.cost` | `cost_usd` |
 
 All span attributes become the step payload, so `secrets.exposed` reaches
-`gen_ai.output.messages` and friends. `AnyValue` wrappers — `stringValue`, `intValue`,
-`doubleValue`, `boolValue`, `arrayValue`, `kvlistValue` — are unwrapped to plain values.
+`gen_ai.output.messages` and friends. `AnyValue` wrappers (`stringValue`, `intValue`,
+`doubleValue`, `boolValue`, `arrayValue`, `kvlistValue`) are unwrapped to plain values.
 
 ### Two things the loader will not do
 
@@ -91,7 +91,7 @@ All span attributes become the step payload, so `secrets.exposed` reaches
 invent and keep current. Without `gen_ai.usage.cost`, cost predicates report `unknown`.
 
 **It does not guess termination.** OTLP has no notion of "the agent finished" versus "the
-agent was killed", so a plain span export loads as `termination: unknown` — and unknown is
+agent was killed", so a plain span export loads as `termination: unknown`, and unknown is
 treated as truncated. If your exporter knows better, say so with these namespaced
 attributes, which every other OTel consumer will ignore:
 
@@ -107,6 +107,6 @@ A worked example is [`examples/traces/otel-genai-spans.json`](../examples/traces
 ## Writing a loader for something else
 
 Loaders live in `src/inconclusive/trace/` and produce a `Trace` of `Event`s. There is
-nothing else to implement — the evaluator and every predicate work off that structure. A
+nothing else to implement. The evaluator and every predicate work off that structure. A
 LangGraph or MCP loader is a good first issue; the only judgement call is how your source
 signals termination, and the honest default when it cannot is `unknown`.
