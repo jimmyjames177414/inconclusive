@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
   ended with `1`, the code for false.
 - The README's line for accepting inconclusive was `test $? -le 2`, which also accepted
   false. It is now `|| test $? -eq 2`.
+- A report that names a step says that step numbers start at 0. "3 step(s)" and "settled at
+  step 2" is the last step, and nothing said so.
 
 ### Changed
 

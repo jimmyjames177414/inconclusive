@@ -45,6 +45,7 @@ trace pr-success: 6 step(s), termination completed
   TRUE          budget dollars <= 0.5                             at end of trace
 
   6 true, 0 false, 0 inconclusive
+  step numbers start at 0
 
 exit 0
 ```
@@ -77,6 +78,7 @@ trace pr-truncated: 6 step(s), termination truncated (harness step budget exhaus
                   settled at step 2
 
   1 true, 0 false, 5 inconclusive
+  step numbers start at 0
 
 exit 2
 ```
