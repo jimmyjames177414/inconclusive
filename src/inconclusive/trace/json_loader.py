@@ -48,6 +48,8 @@ def load_json_trace(path: str | Path) -> Trace:
         raw = json.loads(file_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise TraceError(f"{file_path}: not valid JSON: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise TraceError(f"{file_path}: not valid UTF-8: {exc}") from exc
     return parse_json_trace(raw, source=str(file_path))
 
 

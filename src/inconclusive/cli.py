@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import traceback
 from collections.abc import Sequence
 from typing import NoReturn, TextIO
 
@@ -80,9 +81,14 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None) -> int
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.command == "predicates":
-        return _predicates(out)
-    return _verify(args, out)
+    try:
+        if args.command == "predicates":
+            return _predicates(out)
+        return _verify(args, out)
+    except Exception:
+        # Python leaves with 1 after an uncaught exception, which here would read as "false".
+        traceback.print_exc()
+        return EXIT_TOOL_ERROR
 
 
 def _verify(args: argparse.Namespace, out: TextIO) -> int:
