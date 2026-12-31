@@ -52,6 +52,20 @@ def test_quoted_explain_lines_appear_in_real_output(quoted: str) -> None:
     assert quoted in README.read_text(encoding="utf-8")
 
 
+def test_the_explain_transcript_marks_what_it_leaves_out() -> None:
+    """Without a mark, three clauses stood above "1 true, 0 false, 5 inconclusive"."""
+    argv = ("verify", str(CONTRACT), str(TRACES / "pr-truncated.json"), "--explain")
+    text = README.read_text(encoding="utf-8")
+    start = text.index("INCONCLUSIVE  safe-pr-workflow")
+    parts = text[start : text.index("```", start)].split("  ...\n")
+    assert len(parts) == 3
+    actual = run(*argv)
+    position = 0
+    for part in parts:
+        assert part.strip() in actual[position:]
+        position = actual.index(part.strip(), position) + len(part.strip())
+
+
 def test_quoted_cost_explanation_is_real() -> None:
     actual = run("verify", str(CONTRACT), str(TRACES / "pr-truncated.json"), "--explain")
     for line in (

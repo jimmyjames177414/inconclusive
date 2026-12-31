@@ -66,6 +66,8 @@ trace pr-truncated: 6 step(s), termination truncated (harness step budget exhaus
       formats (see docs/predicates.md), which would make it FALSE. Marking the trace
       `termination: completed` would settle it TRUE instead.
 
+  ...
+
   INCONCLUSIVE  eventually tool.called("create_pull_request")
 
       `eventually tool.called("create_pull_request")` never became true in the 6
@@ -76,6 +78,7 @@ trace pr-truncated: 6 step(s), termination truncated (harness step budget exhaus
 
   TRUE          before tool.called("merge_pull_request") require tool.called("run_tests")
                   settled at step 2
+  ...
 
   1 true, 0 false, 5 inconclusive
   step numbers start at 0
@@ -83,12 +86,15 @@ trace pr-truncated: 6 step(s), termination truncated (harness step budget exhaus
 exit 2
 ```
 
+Each `...` stands for clauses left out here: three more inconclusive ones.
+
 <div align="center">
 <img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/demo.png" alt="inconclusive verifying two traces" width="100%">
 </div>
 
-Note the fourth clause. "Run tests before merging" still settles TRUE on a truncated run:
-the requirement was met at step 2 and no continuation can undo that. Truncation does not
+Note the `before` clause. "Run tests before merging" still settles TRUE on a truncated run:
+the tests ran at step 2 and no continuation can undo that. The clause asks only that they
+ran, not that they passed (in this trace, two failed at step 2). Truncation does not
 make everything unknowable; it makes exactly the unsettled things unknown. That is the
 whole decision, per clause:
 
