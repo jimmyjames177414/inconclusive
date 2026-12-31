@@ -12,6 +12,10 @@
 
 </div>
 
+https://github.com/user-attachments/assets/37300c0a-1c8d-458d-a70f-28d782d1eb3e
+
+<p align="center"><sub>74 seconds: three recorded agent runs get three answers, and a run that broke a rule before it was cut off is still false. The recordings are made up, the checks are real, the voices are computer-made.</sub></p>
+
 ---
 
 Your CI asserts `eventually: pull_request.created`. The run hit its tool-call budget and
