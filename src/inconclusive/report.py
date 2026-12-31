@@ -119,6 +119,8 @@ def render_text(result: Result, show_explain: bool = False) -> str:
     lines.append(
         f"  {counts['true']} true, {counts['false']} false, {counts['inconclusive']} inconclusive"
     )
+    if _names_a_step(result, show_explain):
+        lines.append("  step numbers start at 0")
     if not show_explain and counts["inconclusive"]:
         lines.append("  re-run with --explain to see what would settle each one")
     lines.append("")
@@ -141,6 +143,15 @@ def _settle_note(clause_result: ClauseResult) -> str:
     if clause_result.settled_after == 0:
         return "settled before any step"
     return "at end of trace"
+
+
+def _names_a_step(result: Result, show_explain: bool) -> bool:
+    """Whether the report prints a step number, next to a step count that starts at 1."""
+    return any(
+        c.settled_at_step is not None
+        or (show_explain and any(r.code == "unknown_predicate" for r in c.reasons))
+        for c in result.clauses
+    )
 
 
 def _wrap(text: str, indent: str, width: int = 88) -> list[str]:

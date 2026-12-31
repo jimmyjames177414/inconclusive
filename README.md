@@ -12,6 +12,10 @@
 
 </div>
 
+https://github.com/user-attachments/assets/37300c0a-1c8d-458d-a70f-28d782d1eb3e
+
+<p align="center"><sub>74 seconds: three recorded agent runs get three answers, and a run that broke a rule before it was cut off is still false. The recordings are made up, the checks are real, the voices are computer-made.</sub></p>
+
 ---
 
 Your CI asserts `eventually: pull_request.created`. The run hit its tool-call budget and
@@ -45,6 +49,7 @@ trace pr-success: 6 step(s), termination completed
   TRUE          budget dollars <= 0.5                             at end of trace
 
   6 true, 0 false, 0 inconclusive
+  step numbers start at 0
 
 exit 0
 ```
@@ -65,6 +70,8 @@ trace pr-truncated: 6 step(s), termination truncated (harness step budget exhaus
       formats (see docs/predicates.md), which would make it FALSE. Marking the trace
       `termination: completed` would settle it TRUE instead.
 
+  ...
+
   INCONCLUSIVE  eventually tool.called("create_pull_request")
 
       `eventually tool.called("create_pull_request")` never became true in the 6
@@ -75,18 +82,23 @@ trace pr-truncated: 6 step(s), termination truncated (harness step budget exhaus
 
   TRUE          before tool.called("merge_pull_request") require tool.called("run_tests")
                   settled at step 2
+  ...
 
   1 true, 0 false, 5 inconclusive
+  step numbers start at 0
 
 exit 2
 ```
+
+Each `...` stands for clauses left out here: three more inconclusive ones.
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/jimmyjames177414/inconclusive/main/docs/demo.png" alt="inconclusive verifying two traces" width="100%">
 </div>
 
-Note the fourth clause. "Run tests before merging" still settles TRUE on a truncated run:
-the requirement was met at step 2 and no continuation can undo that. Truncation does not
+Note the `before` clause. "Run tests before merging" still settles TRUE on a truncated run:
+the tests ran at step 2 and no continuation can undo that. The clause asks only that they
+ran, not that they passed (in this trace, two failed at step 2). Truncation does not
 make everything unknowable; it makes exactly the unsettled things unknown. That is the
 whole decision, per clause:
 
@@ -118,10 +130,23 @@ exit 1
 | `0` | true |
 | `1` | false |
 | `2` | **inconclusive** |
-| `3` | the tool itself failed, never a verdict |
+| `3` | the tool itself failed (a mistyped command, an unreadable file, a crash while checking), never a verdict |
 
 Three distinct codes, so you decide whether inconclusive is acceptable in your pipeline.
-`test $? -le 2` accepts it. A bare check for `0` does not. Neither is imposed.
+A bare check for `0` does not accept it. This line does, and still fails on `1` and `3`:
+
+```bash
+inconclusive verify contract.yaml trace.json || test $? -eq 2
+```
+
+Neither is imposed.
+
+The table holds once the tool has started. Before that, another program gives the code, and
+it can look like a verdict: a `uvx` that cannot download the tool ends with `1`, a mistyped
+`uvx` option with `2`, and a broken installation (PyYAML missing, say) with Python's `1`. So
+in a pipeline, install the tool in a step of its own (see below) and run
+`inconclusive --version` there: it ends with `0` only if the tool can start. Output that
+cannot be written (a full disk, a pipe closed early) ends with Python's `120`.
 
 ## Install
 

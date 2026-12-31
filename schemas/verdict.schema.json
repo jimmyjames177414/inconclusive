@@ -67,7 +67,11 @@
           "label": { "type": "string" },
           "source": { "type": "string" },
           "verdict": { "$ref": "#/$defs/verdict" },
-          "settled_at_step": { "type": ["integer", "null"], "minimum": 0 },
+          "settled_at_step": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "description": "Counted from 0: the first step is 0."
+          },
           "reasons": { "type": "array", "items": { "$ref": "#/$defs/reason" } }
         },
         "additionalProperties": false

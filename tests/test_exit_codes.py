@@ -72,6 +72,51 @@ def test_a_malformed_contract_is_a_tool_error(tmp_path: Path) -> None:
     assert code == EXIT_TOOL_ERROR
 
 
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ("verify", "contract.yaml"),
+        ("verify", "contract.yaml", "trace.json", "--explan"),
+        ("verify", "contract.yaml", "trace.json", "--format", "yaml"),
+        ("verfy", "contract.yaml", "trace.json"),
+    ],
+)
+def test_a_mistyped_command_is_a_tool_error_not_inconclusive(argv: tuple[str, ...]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(list(argv))
+    assert exc.value.code == EXIT_TOOL_ERROR
+
+
+def test_files_that_are_not_utf8_are_tool_errors(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    bad = tmp_path / "bad.json"
+    bad.write_bytes('{"trace_id": "café", "events": []}'.encode("latin-1"))
+    good = EXAMPLES / "traces" / "pr-success.json"
+    for argv in (
+        (str(CONTRACT), str(bad)),
+        (str(CONTRACT), str(bad), "--trace-format", "json"),
+        (str(CONTRACT), str(bad), "--trace-format", "otel"),
+        (str(bad), str(good)),
+    ):
+        code, output = run("verify", *argv)
+        assert code == EXIT_TOOL_ERROR
+        assert output == ""
+        assert "bad.json: not valid UTF-8" in capsys.readouterr().err
+
+
+def test_a_crash_is_a_tool_error_not_a_false_verdict(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def crash(*_: object) -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr("inconclusive.cli.verify", crash)
+    code, _ = run("verify", str(CONTRACT), str(EXAMPLES / "traces" / "pr-success.json"))
+    assert code == EXIT_TOOL_ERROR
+    assert "RuntimeError: boom" in capsys.readouterr().err
+
+
 def test_json_output_carries_the_same_exit_code() -> None:
     import json
 

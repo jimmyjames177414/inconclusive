@@ -68,6 +68,8 @@ def load_contract(path: str | Path) -> Contract:
         raw = yaml.safe_load(file_path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise ContractError(f"{file_path}: not valid YAML: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise ContractError(f"{file_path}: not valid UTF-8: {exc}") from exc
     contract = parse_contract(raw, source=str(file_path))
     return Contract(
         name=contract.name,

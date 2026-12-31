@@ -32,6 +32,8 @@ def detect_format(path: str | Path) -> str:
         raw = json.loads(file_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise TraceError(f"{file_path}: not valid JSON: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise TraceError(f"{file_path}: not valid UTF-8: {exc}") from exc
     if isinstance(raw, dict) and "resourceSpans" in raw:
         return "otel"
     return "json"

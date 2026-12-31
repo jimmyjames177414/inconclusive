@@ -37,6 +37,21 @@ def test_explain_is_off_by_default_but_advertised() -> None:
     assert "re-run with --explain" not in explained
 
 
+def test_a_report_that_names_a_step_says_where_counting_starts(tmp_path: Path) -> None:
+    note = "step numbers start at 0"
+    _, settled = run("verify", str(CONTRACT), str(TRACES / "pr-success.json"))
+    assert "settled at step 4" in settled
+    assert note in settled
+
+    budget = tmp_path / "budget.yaml"
+    budget.write_text("version: 0.1\nbudget:\n  dollars: 0.5\n", encoding="utf-8")
+    _, plain = run("verify", str(budget), str(TRACES / "pr-truncated.json"))
+    assert note not in plain
+    _, explained = run("verify", str(budget), str(TRACES / "pr-truncated.json"), "--explain")
+    assert "at steps 0-5" in explained
+    assert note in explained
+
+
 def test_every_inconclusive_clause_in_the_demo_is_explained() -> None:
     _, output = run(
         "verify", str(CONTRACT), str(TRACES / "pr-truncated.json"), "--explain", "--format", "json"
@@ -113,4 +128,4 @@ def test_version_flag() -> None:
 def test_no_subcommand_is_a_usage_error() -> None:
     with pytest.raises(SystemExit) as exc:
         main([])
-    assert exc.value.code != 0
+    assert exc.value.code == EXIT_TOOL_ERROR
