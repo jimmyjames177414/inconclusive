@@ -105,7 +105,7 @@ def run(corpus_path: Path) -> dict[str, Any]:
     try:
         # Keep the rendered output machine-independent: docs/finding.md embeds it verbatim
         # and CI asserts the two match.
-        corpus_label = str(corpus_path.resolve().relative_to(REPO_ROOT))
+        corpus_label = corpus_path.resolve().relative_to(REPO_ROOT).as_posix()
     except ValueError:
         corpus_label = str(corpus_path)
 
