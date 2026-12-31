@@ -113,4 +113,4 @@ def test_version_flag() -> None:
 def test_no_subcommand_is_a_usage_error() -> None:
     with pytest.raises(SystemExit) as exc:
         main([])
-    assert exc.value.code != 0
+    assert exc.value.code == EXIT_TOOL_ERROR

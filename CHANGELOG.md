@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A mistyped command (a missing file name, an unknown option) ends with exit code `3`. It
+  ended with `2`, the code for inconclusive, so a pipeline that accepts inconclusive
+  passed without checking anything.
+
 ### Changed
 
 - README image sources are absolute `raw.githubusercontent.com` URLs. PyPI does not

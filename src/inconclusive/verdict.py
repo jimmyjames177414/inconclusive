@@ -56,8 +56,9 @@ _EXIT_CODES: dict[Verdict, int] = {
     Verdict.INCONCLUSIVE: 2,
 }
 
-#: Exit code used when the tool itself failed (bad contract, unreadable trace). It is
-#: distinct from every verdict so a crash can never be mistaken for a "false" result.
+#: Exit code used when the tool itself failed (mistyped command, bad contract, unreadable
+#: trace, crash). It is distinct from every verdict so none of them can be
+#: mistaken for a "false" or "inconclusive" result.
 EXIT_TOOL_ERROR = 3
 
 

@@ -72,6 +72,21 @@ def test_a_malformed_contract_is_a_tool_error(tmp_path: Path) -> None:
     assert code == EXIT_TOOL_ERROR
 
 
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ("verify", "contract.yaml"),
+        ("verify", "contract.yaml", "trace.json", "--explan"),
+        ("verify", "contract.yaml", "trace.json", "--format", "yaml"),
+        ("verfy", "contract.yaml", "trace.json"),
+    ],
+)
+def test_a_mistyped_command_is_a_tool_error_not_inconclusive(argv: tuple[str, ...]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(list(argv))
+    assert exc.value.code == EXIT_TOOL_ERROR
+
+
 def test_json_output_carries_the_same_exit_code() -> None:
     import json
 

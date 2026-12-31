@@ -6,7 +6,7 @@ Exit codes are the point of this tool, so they are spelled out here and tested i
     0  true          every clause is settled true
     1  false         at least one clause is settled false
     2  inconclusive  nothing is false, but at least one clause is unsettled
-    3  tool error    bad contract, unreadable trace -- never a verdict
+    3  tool error    mistyped command, bad contract, unreadable trace, crash -- never a verdict
 
 CI decides for itself whether 2 is acceptable. ``inconclusive verify ... ; test $? -le 2``
 accepts it; a bare check for 0 does not. Neither is imposed.
@@ -18,7 +18,7 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
-from typing import TextIO
+from typing import NoReturn, TextIO
 
 from ._version import __version__
 from .contract import ContractError, load_contract
@@ -30,8 +30,16 @@ from .verdict import EXIT_TOOL_ERROR
 PROG = "inconclusive"
 
 
+class _Parser(argparse.ArgumentParser):
+    """argparse leaves with 2 on wrong usage, which here would read as "inconclusive"."""
+
+    def error(self, message: str) -> NoReturn:
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_TOOL_ERROR, f"{self.prog}: error: {message}\n")
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog=PROG,
         description=(
             "Verify a contract against a recorded agent trace using three-valued LTL3 "
