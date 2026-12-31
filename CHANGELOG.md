@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
   passed without checking anything.
 - A crash, and a contract or trace that is not valid UTF-8, end with exit code `3`. They
   ended with `1`, the code for false.
+- The README's line for accepting inconclusive was `test $? -le 2`, which also accepted
+  false. It is now `|| test $? -eq 2`.
 
 ### Changed
 

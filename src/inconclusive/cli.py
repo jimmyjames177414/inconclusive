@@ -8,8 +8,9 @@ Exit codes are the point of this tool, so they are spelled out here and tested i
     2  inconclusive  nothing is false, but at least one clause is unsettled
     3  tool error    mistyped command, bad contract, unreadable trace, crash -- never a verdict
 
-CI decides for itself whether 2 is acceptable. ``inconclusive verify ... ; test $? -le 2``
-accepts it; a bare check for 0 does not. Neither is imposed.
+CI decides for itself whether 2 is acceptable. ``inconclusive verify ... || test $? -eq 2``
+accepts it, and still fails on 1 and 3; a bare check for 0 does not accept it. Neither is
+imposed.
 """
 
 from __future__ import annotations

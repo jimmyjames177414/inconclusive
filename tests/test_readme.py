@@ -7,6 +7,8 @@ or transcript in this repository's documentation can be hand-written.
 from __future__ import annotations
 
 import io
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -58,6 +60,19 @@ def test_quoted_cost_explanation_is_real() -> None:
     ):
         assert line in actual
         assert line in README.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs a POSIX shell")
+def test_the_line_that_accepts_inconclusive_accepts_nothing_else() -> None:
+    command = "inconclusive verify contract.yaml trace.json"
+    lines = README.read_text(encoding="utf-8").splitlines()
+    line = next(x for x in lines if x.startswith(command) and "$?" in x)
+    accepted = [
+        code
+        for code in range(4)
+        if subprocess.run(["sh", "-c", line.replace(command, f"(exit {code})")]).returncode == 0
+    ]
+    assert accepted == [0, 2]
 
 
 def test_readme_makes_no_banned_claim() -> None:
