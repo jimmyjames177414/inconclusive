@@ -11,8 +11,9 @@ All notable changes to this project are documented here. The format follows
 - A mistyped command (a missing file name, an unknown option) ends with exit code `3`. It
   ended with `2`, the code for inconclusive, so a pipeline that accepts inconclusive
   passed without checking anything.
-- A crash, and a contract or trace that is not valid UTF-8, end with exit code `3`. They
-  ended with `1`, the code for false.
+- A crash while checking, and a contract or trace that is not valid UTF-8, end with exit
+  code `3`. They ended with `1`, the code for false. A tool that cannot start still ends
+  with Python's `1`; the README says how to rule that out in a pipeline.
 - The README's line for accepting inconclusive was `test $? -le 2`, which also accepted
   false. It is now `|| test $? -eq 2`.
 - A report that names a step says that step numbers start at 0. "3 step(s)" and "settled at

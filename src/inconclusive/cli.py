@@ -11,6 +11,9 @@ Exit codes are the point of this tool, so they are spelled out here and tested i
 CI decides for itself whether 2 is acceptable. ``inconclusive verify ... || test $? -eq 2``
 accepts it, and still fails on 1 and 3; a bare check for 0 does not accept it. Neither is
 imposed.
+
+Python itself ends with 1 if this module cannot be imported, and with 120 if the output
+cannot be written.
 """
 
 from __future__ import annotations

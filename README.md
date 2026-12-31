@@ -126,7 +126,7 @@ exit 1
 | `0` | true |
 | `1` | false |
 | `2` | **inconclusive** |
-| `3` | the tool itself failed (a mistyped command, an unreadable file, a crash), never a verdict |
+| `3` | the tool itself failed (a mistyped command, an unreadable file, a crash while checking), never a verdict |
 
 Three distinct codes, so you decide whether inconclusive is acceptable in your pipeline.
 A bare check for `0` does not accept it. This line does, and still fails on `1` and `3`:
@@ -135,8 +135,14 @@ A bare check for `0` does not accept it. This line does, and still fails on `1` 
 inconclusive verify contract.yaml trace.json || test $? -eq 2
 ```
 
-Neither is imposed. In a pipeline, install the tool in a step of its own (see below): a
-`uvx` that cannot download it ends with uv's own code, not one from this table.
+Neither is imposed.
+
+The table holds once the tool has started. Before that, another program gives the code, and
+it can look like a verdict: a `uvx` that cannot download the tool ends with `1`, a mistyped
+`uvx` option with `2`, and a broken installation (PyYAML missing, say) with Python's `1`. So
+in a pipeline, install the tool in a step of its own (see below) and run
+`inconclusive --version` there: it ends with `0` only if the tool can start. Output that
+cannot be written (a full disk, a pipe closed early) ends with Python's `120`.
 
 ## Install
 
